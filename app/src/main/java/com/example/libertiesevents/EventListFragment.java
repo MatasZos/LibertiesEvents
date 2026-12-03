@@ -16,6 +16,9 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import android.content.Intent;
+import android.widget.AdapterView;
+
 public class EventListFragment extends Fragment {
 
     @Override
@@ -47,6 +50,15 @@ public class EventListFragment extends Fragment {
 
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getActivity(), android.R.layout.simple_list_item_1, eventTitles);
         list.setAdapter(adapter);
+
+        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View row, int index, long rowId) {
+                Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
+                intent.putExtra("eventIndex", index);
+                startActivity(intent);
+            }
+        });
         return view;
     }
 }
