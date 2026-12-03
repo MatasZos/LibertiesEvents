@@ -26,7 +26,22 @@ public class MainActivity extends AppCompatActivity {
         FragmentManager fragmentManager = getSupportFragmentManager();
         FragmentTransaction transaction = fragmentManager.beginTransaction();
 
-        transaction.replace(R.id.main,new EventListFragment());
+        transaction.replace(R.id.main,new CategoryListFragment());
+        transaction.commit();
+    }
+
+    public void showCategory(String category){
+        EventListFragment eventListFragment = new EventListFragment();
+
+        Bundle bundle = new Bundle();
+        bundle.putString("category", category);
+        eventListFragment.setArguments(bundle);
+
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        FragmentTransaction transaction = fragmentManager.beginTransaction();
+
+        transaction.replace(R.id.main, eventListFragment);
+        transaction.addToBackStack(null);
         transaction.commit();
     }
 }
