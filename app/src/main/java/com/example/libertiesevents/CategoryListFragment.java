@@ -16,13 +16,16 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import android.content.Intent;
+import android.widget.Button;
+
 import android.widget.AdapterView;
 
 public class CategoryListFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater,ViewGroup container,Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_event_list, container, false);
+        View view = inflater.inflate(R.layout.fragment_category_list, container, false);
         ListView list = view.findViewById(R.id.event_list);
         ArrayList<String> categories = new ArrayList<>();
 
@@ -61,6 +64,17 @@ public class CategoryListFragment extends Fragment {
         });
 
         list.setAdapter(adapter);
+
+        Button openMapButton = view.findViewById(R.id.open_map_button);
+
+        openMapButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View button) {
+                Intent intent = new Intent(getActivity(), EventMapActivity.class);
+                startActivity(intent);
+
+            }
+        });
         return view;
     }
 }
