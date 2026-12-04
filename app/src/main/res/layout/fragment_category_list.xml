@@ -11,6 +11,12 @@
         android:layout_height="wrap_content"
         android:text="Open Map" />
 
+    <Button
+        android:id="@+id/sign_out_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sign out" />
+
 
     <ListView
         android:id="@+id/event_list"

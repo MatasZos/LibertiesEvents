@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "457385664425",
+    "project_id": "liberties-events-75e2c",
+    "storage_bucket": "liberties-events-75e2c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:457385664425:android:0fd5b43c84e71b0d25aeb8",
+        "android_client_info": {
+          "package_name": "com.example.libertiesevents"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-hWicI8YOmMq_-jGGLsL7jBBPSowysQY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -21,6 +21,8 @@ import android.widget.Button;
 
 import android.widget.AdapterView;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 public class CategoryListFragment extends Fragment {
 
     @Override
@@ -73,6 +75,19 @@ public class CategoryListFragment extends Fragment {
                 Intent intent = new Intent(getActivity(), EventMapActivity.class);
                 startActivity(intent);
 
+            }
+        });
+
+        Button signOutButton = view.findViewById(R.id.sign_out_button);
+
+        signOutButton.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View button){
+                FirebaseAuth.getInstance().signOut();
+
+                Intent intent =new Intent(getActivity(), AuthActivity.class);
+                startActivity(intent);
+                getActivity().finish();
             }
         });
         return view;
