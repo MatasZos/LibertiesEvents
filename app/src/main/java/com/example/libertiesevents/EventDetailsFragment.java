@@ -23,6 +23,12 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import android.widget.Button;
+import android.widget.Toast;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class EventDetailsFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater,ViewGroup container,Bundle savedInstanceState) {
@@ -30,6 +36,7 @@ public class EventDetailsFragment extends Fragment {
         TextView eventTitle = view.findViewById(R.id.event_title);
         TextView eventDescription = view.findViewById(R.id.event_description);
         TextView eventVenue = view.findViewById(R.id.event_venue);
+        Button subscribeButton = view.findViewById(R.id.subscribe_button);
 
         Intent intent = getActivity().getIntent();
         String eventId = intent.getStringExtra("event_id");
@@ -52,6 +59,7 @@ public class EventDetailsFragment extends Fragment {
                 eventTitle.setText(event.child("title").getValue(String.class));
                 eventDescription.setText(event.child("description").getValue(String.class));
                 eventVenue.setText(event.child("location").child("venue_name").getValue(String.class));
+                setupSubscribeButton(subscribeButton, database, eventId);
             }
 
             @Override
@@ -61,5 +69,37 @@ public class EventDetailsFragment extends Fragment {
             }
         });
         return view;
+    }
+
+    private void setupSubscribeButton(Button subscribeButton, FirebaseDatabase database, String eventId) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            return;
+        }
+        DatabaseReference subscriptionRef = database.getReference("subscriptions").child(user.getUid()).child(eventId);
+        subscriptionRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                boolean subscribed = Boolean.TRUE.equals(snapshot.getValue(Boolean.class));
+                subscribeButton.setText(subscribed ? "Subscribed" : "Subscribe");
+                subscribeButton.setEnabled(!subscribed);
+                subscribeButton.setVisibility(View.VISIBLE);
+            }
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("LibertiesEvents", "Could not check subscription",databaseError.toException());
+            }
+        });
+        subscribeButton.setOnClickListener(button -> {
+            subscribeButton.setEnabled(false);
+            subscriptionRef.setValue(true).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    subscribeButton.setText("Subscribed");
+                } else {
+                    subscribeButton.setEnabled(true);
+                    Toast.makeText(subscribeButton.getContext(), "Could not subscribe. Try again.",Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 }

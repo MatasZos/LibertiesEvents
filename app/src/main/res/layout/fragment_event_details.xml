@@ -23,4 +23,12 @@
         android:layout_height="wrap_content"
         android:textSize="16sp"/>
 
+    <Button
+        android:id="@+id/subscribe_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Subscribe"
+        android:visibility="gone"
+        />
+
 </LinearLayout>
