@@ -23,6 +23,15 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import android.content.ActivityNotFoundException;
+import android.provider.CalendarContract;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -37,6 +46,7 @@ public class EventDetailsFragment extends Fragment {
         TextView eventDescription = view.findViewById(R.id.event_description);
         TextView eventVenue = view.findViewById(R.id.event_venue);
         Button subscribeButton = view.findViewById(R.id.subscribe_button);
+        Button calendarButton = view.findViewById(R.id.add_to_calendar_button);
 
         Intent intent = getActivity().getIntent();
         String eventId = intent.getStringExtra("event_id");
@@ -60,6 +70,8 @@ public class EventDetailsFragment extends Fragment {
                 eventDescription.setText(event.child("description").getValue(String.class));
                 eventVenue.setText(event.child("location").child("venue_name").getValue(String.class));
                 setupSubscribeButton(subscribeButton, database, eventId);
+                calendarButton.setVisibility(View.VISIBLE);
+                calendarButton.setOnClickListener(button -> openCalendar(event));
             }
 
             @Override
@@ -101,5 +113,42 @@ public class EventDetailsFragment extends Fragment {
                 }
             });
         });
+    }
+
+
+
+    private void openCalendar(DataSnapshot event){
+        String start = event.child("datetime").child("start").getValue(String.class);
+        String end = event.child("datetime").child("end").getValue(String.class);
+
+        if (start == null || end == null) {
+            Toast.makeText(getActivity(), "This event has no start or end time.",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.UK);
+        dateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+        dateFormat.setLenient(false);
+
+        try {
+            Date startTime = dateFormat.parse(start);
+            Date endTime = dateFormat.parse(end);
+            if (startTime == null || endTime == null || !endTime.after(startTime)) {
+                Toast.makeText(getActivity(), "This event has invalid dates.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Intent intent = new Intent(Intent.ACTION_INSERT)
+                    .setData(CalendarContract.Events.CONTENT_URI)
+                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startTime.getTime())
+                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endTime.getTime())
+                    .putExtra(CalendarContract.Events.TITLE, event.child("title").getValue(String.class))
+                    .putExtra(CalendarContract.Events.DESCRIPTION, event.child("description").getValue(String.class))
+                    .putExtra(CalendarContract.Events.EVENT_LOCATION, event.child("location").child("venue_name").getValue(String.class));
+            startActivity(intent);
+        }catch (ParseException exception){
+            Toast.makeText(getActivity(), "This event has invalid dates.",Toast.LENGTH_SHORT).show();
+        }catch (ActivityNotFoundException exception) {
+            Toast.makeText(getActivity(), "No calendar app on this device.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

@@ -30,5 +30,11 @@
         android:text="Subscribe"
         android:visibility="gone"
         />
+    <Button
+        android:id="@+id/add_to_calendar_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add to Calendar"
+        android:visibility="gone" />
 
 </LinearLayout>
