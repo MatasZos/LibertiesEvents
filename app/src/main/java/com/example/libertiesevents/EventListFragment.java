@@ -19,6 +19,12 @@ import java.util.Scanner;
 import android.content.Intent;
 import android.widget.AdapterView;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 public class EventListFragment extends Fragment {
 
     @Override
@@ -26,45 +32,50 @@ public class EventListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_event_list, container, false);
         ListView list = view.findViewById(R.id.event_list);
         ArrayList<String> eventTitles = new ArrayList<>();
-        ArrayList<Integer> eventIndexes = new ArrayList<>();
-
-        try {
-            Scanner scanner = new Scanner(
-                    getActivity().getAssets().open("community_events.json"));
-
-            String jsonText = "";
-
-            while (scanner.hasNextLine()) {
-                jsonText = jsonText + scanner.nextLine();
-            }
-
-            scanner.close();
-            JSONArray events = new JSONArray(jsonText);
-
-            String selectedCategory = null;
-            if (getArguments() != null) {
-                selectedCategory = getArguments().getString("category");
-            }
-
-            for (int index = 0; index < events.length(); index++) {
-                JSONObject event = events.getJSONObject(index);
-                if (selectedCategory == null || selectedCategory.equals(event.getString("category"))) {
-                    eventTitles.add(event.getString("title"));
-                    eventIndexes.add(index);
-                }
-            }
-        } catch (Exception exception) {
-            Log.e("LibertiesEvents", "Error loading events", exception);
-        }
+        ArrayList<String> eventIds= new ArrayList<>();
 
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getActivity(), android.R.layout.simple_list_item_1, eventTitles);
         list.setAdapter(adapter);
 
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://liberties-events-75e2c-default-rtdb.europe-west1.firebasedatabase.app");
+        DatabaseReference dbRef = database.getReference("events");
+
+        dbRef.addListenerForSingleValueEvent(new ValueEventListener(){
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot){
+                String selectedCategory = null;
+                if (getArguments()!= null) {
+                    selectedCategory = getArguments().getString("category");
+                }
+
+                eventTitles.clear();
+                eventIds.clear();
+
+                for (DataSnapshot event : dataSnapshot.getChildren()) {
+                    String category = event.child("category").getValue(String.class);
+                    String title = event.child("title").getValue(String.class);
+
+                    if (title != null && (selectedCategory == null || selectedCategory.equals(category))) {
+                        eventTitles.add(title);
+                        eventIds.add(event.getKey());
+                    }
+                }
+
+                adapter.notifyDataSetChanged();
+
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("LibertiesEvents", "Could not load events", databaseError.toException());
+            }
+
+        });
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View row, int index, long rowId) {
                 Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
-                intent.putExtra("eventIndex", eventIndexes.get(index));
+                intent.putExtra("event_id", eventIds.get(index));
                 startActivity(intent);
             }
         });

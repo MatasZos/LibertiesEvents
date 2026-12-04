@@ -23,6 +23,12 @@ import android.widget.AdapterView;
 
 import com.google.firebase.auth.FirebaseAuth;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 public class CategoryListFragment extends Fragment {
 
     @Override
@@ -31,32 +37,8 @@ public class CategoryListFragment extends Fragment {
         ListView list = view.findViewById(R.id.event_list);
         ArrayList<String> categories = new ArrayList<>();
 
-        try {
-            Scanner scanner = new Scanner(
-                    getActivity().getAssets().open("community_events.json"));
-
-            String jsonText = "";
-
-            while (scanner.hasNextLine()) {
-                jsonText = jsonText + scanner.nextLine();
-            }
-
-            scanner.close();
-            JSONArray events = new JSONArray(jsonText);
-
-            for (int index = 0; index < events.length(); index++) {
-                JSONObject event = events.getJSONObject(index);
-                String category = event.getString("category");
-
-                if(!categories.contains(category)){
-                    categories.add(category);
-                }
-            }
-        } catch (Exception exception) {
-            Log.e("LibertiesEvents", "Error loading events", exception);
-        }
-
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getActivity(), android.R.layout.simple_list_item_1, categories);
+        list.setAdapter(adapter);
 
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -65,7 +47,29 @@ public class CategoryListFragment extends Fragment {
             }
         });
 
-        list.setAdapter(adapter);
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://liberties-events-75e2c-default-rtdb.europe-west1.firebasedatabase.app");
+        DatabaseReference dbRef = database.getReference("events");
+
+        dbRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot){
+                categories.clear();
+                for(DataSnapshot event : dataSnapshot.getChildren()){
+                    String category = event.child("category").getValue(String.class);
+
+                    if(category !=null && !categories.contains(category)){
+                        categories.add(category);
+                    }
+                }
+
+                adapter.notifyDataSetChanged();
+            }
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("LibertiesEvents", "Could not load categories",databaseError.toException());
+            }
+        });
+
 
         Button openMapButton = view.findViewById(R.id.open_map_button);
 

@@ -17,42 +17,49 @@ import org.json.JSONObject;
 
 import java.util.Scanner;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 public class EventDetailsFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater,ViewGroup container,Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_event_details, container, false);
+        TextView eventTitle = view.findViewById(R.id.event_title);
+        TextView eventDescription = view.findViewById(R.id.event_description);
+        TextView eventVenue = view.findViewById(R.id.event_venue);
 
         Intent intent = getActivity().getIntent();
-        int eventIndex = intent.getIntExtra("eventIndex", 0);
+        String eventId = intent.getStringExtra("event_id");
 
-        try {
-            Scanner scanner = new Scanner(getActivity().getAssets().open("community_events.json"));
-
-            String jsonText = "";
-
-            while (scanner.hasNextLine()) {
-                jsonText = jsonText + scanner.nextLine();
-            }
-
-            scanner.close();
-
-            JSONArray events = new JSONArray(jsonText);
-            JSONObject event = events.getJSONObject(eventIndex);
-            JSONObject location = event.getJSONObject("location");
-
-            TextView eventTitle = view.findViewById(R.id.event_title);
-            eventTitle.setText(event.getString("title"));
-
-            TextView eventDescription = view.findViewById(R.id.event_description);
-            eventDescription.setText(event.getString("description"));
-
-            TextView eventVenue = view.findViewById(R.id.event_venue);
-            eventVenue.setText(location.getString("venue_name"));
-
-        } catch (Exception exception) {
-            Log.e("LibertiesEvents", "Error loading the event", exception);
+        if(eventId == null){
+            eventTitle.setText("Event not found.");
+            return view;
         }
 
+        FirebaseDatabase database = FirebaseDatabase.getInstance("https://liberties-events-75e2c-default-rtdb.europe-west1.firebasedatabase.app");
+        DatabaseReference dbRef = database.getReference("events").child(eventId);
+
+        dbRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot event) {
+                if (!event.exists()) {
+                    eventTitle.setText("Event not found.");
+                    return;
+                }
+                eventTitle.setText(event.child("title").getValue(String.class));
+                eventDescription.setText(event.child("description").getValue(String.class));
+                eventVenue.setText(event.child("location").child("venue_name").getValue(String.class));
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("LibertiesEvents", "Could not load event details",databaseError.toException());
+                eventTitle.setText("Could not load event details.");
+            }
+        });
         return view;
     }
 }
