@@ -37,4 +37,13 @@
         android:text="Add to Calendar"
         android:visibility="gone" />
 
+    <Button
+        android:id="@+id/give_feedback_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Give Feedback"
+        android:visibility="gone"
+
+        />
+
 </LinearLayout>

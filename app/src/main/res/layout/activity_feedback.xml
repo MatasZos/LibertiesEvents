@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="How would you rate this event?"
+            android:textSize="20sp"
+            />
+
+        <RadioGroup
+            android:id="@+id/feedback_rating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" >
+
+
+            <RadioButton
+                android:id="@+id/rating_one"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1 – Poor"
+
+                />
+
+
+            <RadioButton
+                android:id="@+id/rating_two"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="2 – Fair"
+                />
+
+
+            <RadioButton
+                android:id="@+id/rating_three"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="3 – Okay"
+                />
+
+
+            <RadioButton
+                android:id="@+id/rating_four"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="4 – Good"
+                />
+
+
+            <RadioButton
+                android:id="@+id/rating_five"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="5 – Excellent"
+                />
+
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/feedback_comment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="What feedback would you give?"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="500"
+            />
+
+        <Button
+            android:id="@+id/submit_feedback_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Submit Feedback"
+            />
+
+
+
+
+    </LinearLayout>
+
+
+
+</ScrollView>
+

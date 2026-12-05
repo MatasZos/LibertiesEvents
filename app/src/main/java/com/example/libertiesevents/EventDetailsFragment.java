@@ -47,6 +47,7 @@ public class EventDetailsFragment extends Fragment {
         TextView eventVenue = view.findViewById(R.id.event_venue);
         Button subscribeButton = view.findViewById(R.id.subscribe_button);
         Button calendarButton = view.findViewById(R.id.add_to_calendar_button);
+        Button feedbackButton = view.findViewById(R.id.give_feedback_button);
 
         Intent intent = getActivity().getIntent();
         String eventId = intent.getStringExtra("event_id");
@@ -72,6 +73,14 @@ public class EventDetailsFragment extends Fragment {
                 setupSubscribeButton(subscribeButton, database, eventId);
                 calendarButton.setVisibility(View.VISIBLE);
                 calendarButton.setOnClickListener(button -> openCalendar(event));
+                feedbackButton.setVisibility(View.VISIBLE);
+
+
+                feedbackButton.setOnClickListener(button -> {
+                    Intent intent = new Intent(getActivity(),FeedbackActivity.class);
+                    intent.putExtra("event_id",eventId);
+                    startActivity(intent);
+                });
             }
 
             @Override
