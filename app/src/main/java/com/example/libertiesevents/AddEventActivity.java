@@ -65,8 +65,7 @@ public class AddEventActivity extends AppCompatActivity {
             latitude = Double.parseDouble(readField(R.id.add_event_latitude));
             longitude = Double.parseDouble(readField(R.id.add_event_longitude));
         } catch (NumberFormatException exception) {
-            Toast.makeText(this, "Enter valid latitude and longitude numbers.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Enter valid latitude and longitude numbers.",Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -83,13 +82,11 @@ public class AddEventActivity extends AppCompatActivity {
             Date endTime = dateFormat.parse(end);
 
             if (!start.equals(dateFormat.format(startTime)) || !end.equals(dateFormat.format(endTime))|| !endTime.after(startTime)) {
-                Toast.makeText(this, "Use date format shown.",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Use date format shown.",Toast.LENGTH_LONG).show();
                 return;
             }
         } catch (ParseException exception) {
-            Toast.makeText(this, "Enter start and end times in the format shown.",
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Enter start and end times in the format shown.",Toast.LENGTH_LONG).show();
             return;
         }
 
