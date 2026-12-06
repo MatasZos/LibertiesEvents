@@ -1,5 +1,5 @@
 # LibertiesEvents
-## Map Seyup
+## Map Setup
 
 The map uses the Maps SDK for Android. This is what I did to make it work:
 1. Enabled Maps SDK for Android in my Google Cloud Project and created an API key
